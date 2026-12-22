@@ -3,7 +3,10 @@
 A small, phone-first beat maker. It runs in the browser, needs no account, and works offline.
 Every sound is made live with the Web Audio API. There are no sample files, no ads, no tracking, and no network calls after the page loads.
 
-**Live app:** https://studio-f.pages.dev
+**Live app:** https://joemobetta.github.io/studio-f/
+**Code:** https://github.com/Joemobetta/studio-f
+
+The live app is served by GitHub Pages from the `main` branch of this repository.
 
 ## What it does
 
@@ -22,7 +25,7 @@ The app opens with a demo groove in pattern A and a busier fill in pattern B. Ed
 
 ## Install it on a Samsung Android phone
 
-1. Open the live link in **Chrome** (not the in-app browser of a chat app).
+1. Open the live link (https://joemobetta.github.io/studio-f/) in **Chrome** (not the in-app browser of a chat app).
 2. Tap the **three-dot menu** and tap **Install app** (or **Add to Home screen**).
 3. Tap **Install**. The Studio F icon (orange tile with a dark F) appears on the home screen.
 4. Open Studio F from the home screen. It starts in full screen, like a normal app.
@@ -96,4 +99,4 @@ Install the app on the phone only from an HTTPS link (such as the live link abov
 
 1. Edit `CACHE_NAME` in `sw.js` (for example `studio-f-v2`) and add any new file to `PRECACHE`.
 2. Run `npm test`.
-3. Deploy the new files.
+3. Commit and push to `main`. GitHub Pages publishes the new version.
