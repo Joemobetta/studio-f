@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Studio F: a small offline drum machine and melody maker for your phone. All sounds are made in the browser.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Studio F">
+  <title>Studio F</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <div class="top">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Studio F logo">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff8038"/>
+                <stop offset="1" stop-color="#ff4a12"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="64" height="64" rx="16" fill="url(#logoGrad)"/>
+            <rect x="16" y="14" width="10" height="36" rx="2.5" fill="#121319"/>
+            <rect x="16" y="14" width="32" height="10" rx="2.5" fill="#121319"/>
+            <rect x="16" y="31" width="22" height="10" rx="2.5" fill="#121319"/>
+            <rect x="39" y="44" width="5" height="6" rx="1.4" fill="#121319"/>
+            <rect x="46" y="44" width="5" height="6" rx="1.4" fill="#121319" opacity=".62"/>
+            <rect x="53" y="44" width="5" height="6" rx="1.4" fill="#121319" opacity=".34"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">Studio <span class="brand-f">F</span></span>
+            <span class="brand-sub" id="songLabel">Untitled beat</span>
+          </div>
+        </div>
+        <span class="pill" id="offlinePill" hidden>Offline ready</span>
+      </header>
+
+      <section class="transport" aria-label="Transport">
+        <div class="transport-row">
+          <button id="playBtn" class="btn-play" type="button" aria-label="Play">
+            <span class="play-glyph" aria-hidden="true"></span>
+            <span id="playLabel">Play</span>
+          </button>
+          <div class="seg pattern-seg" role="group" aria-label="Pattern">
+            <button type="button" class="seg-btn" data-pattern="A" aria-pressed="true" aria-label="Pattern A">A</button>
+            <button type="button" class="seg-btn" data-pattern="B" aria-pressed="false" aria-label="Pattern B">B</button>
+          </div>
+          <button id="clearBtn" class="btn-ghost clear-btn" type="button">Clear</button>
+        </div>
+        <div class="transport-row sliders">
+          <label class="slider-field">
+            <span class="slider-label"><span>BPM</span><output id="bpmOut" for="bpmSlider">100</output></span>
+            <input id="bpmSlider" type="range" min="60" max="200" step="1" value="100" aria-label="Tempo in beats per minute">
+          </label>
+          <label class="slider-field">
+            <span class="slider-label"><span>Swing</span><output id="swingOut" for="swingSlider">0%</output></span>
+            <input id="swingSlider" type="range" min="0" max="100" step="1" value="0" aria-label="Swing amount">
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <main id="views">
+      <section class="view" id="view-sequencer" data-view="sequencer" aria-labelledby="h-sequencer">
+        <div class="view-head">
+          <h2 id="h-sequencer">Step Sequencer</h2>
+          <span class="view-sub">Pattern <b id="seqPatternName">A</b> · 16 steps</span>
+        </div>
+        <div class="ruler" aria-hidden="true">
+          <div class="ruler-line"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+          <div class="ruler-line"><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div>
+        </div>
+        <div id="sequencer" class="sequencer"></div>
+        <p class="note">Tap a square to turn a step on or off. Each track shows steps 1–8 on the top line and 9–16 below. The Bass, Pluck and Whistle tracks open in the Melody tab.</p>
+      </section>
+
+      <section class="view" id="view-pads" data-view="pads" aria-labelledby="h-pads" hidden>
+        <div class="view-head">
+          <h2 id="h-pads">Drum Pads</h2>
+          <span class="view-sub">Play live</span>
+        </div>
+        <div id="pads" class="pads"></div>
+        <p class="note">Tap a pad to play the drum live. Pad hits follow the Mix volume and mute for that track.</p>
+      </section>
+
+      <section class="view" id="view-melody" data-view="melody" aria-labelledby="h-melody" hidden>
+        <div class="view-head">
+          <h2 id="h-melody">Melody</h2>
+          <span class="view-sub" id="rollRange">Bass · C2–C3</span>
+        </div>
+        <div class="melody-bar">
+          <div class="seg grow" id="synthSeg" role="group" aria-label="Synth track"></div>
+        </div>
+        <div class="melody-bar">
+          <span class="mini-label">Note length</span>
+          <div class="seg" id="lenSeg" role="group" aria-label="Note length in steps">
+            <button type="button" class="seg-btn seg-num" data-len="1">1</button>
+            <button type="button" class="seg-btn seg-num" data-len="2">2</button>
+            <button type="button" class="seg-btn seg-num" data-len="4">4</button>
+          </div>
+          <span class="mini-label" id="lenHint">steps</span>
+        </div>
+        <div id="roll" class="roll" aria-label="Piano roll"></div>
+        <p class="note">Tap a cell to place a note at that pitch and step. Tap a lit cell to erase its note. The top line of each pitch is steps 1–8, the bottom line is steps 9–16.</p>
+        <h3 class="subhead">Keyboard</h3>
+        <div id="keyboard" class="keyboard" aria-label="Note keyboard"></div>
+        <p class="note">Tap the keys to hear the selected synth. Orange row labels are C notes.</p>
+      </section>
+
+      <section class="view" id="view-mix" data-view="mix" aria-labelledby="h-mix" hidden>
+        <div class="view-head">
+          <h2 id="h-mix">Mix</h2>
+          <span class="view-sub">Volume and mute</span>
+        </div>
+        <div id="mix" class="mix"></div>
+      </section>
+
+      <section class="view" id="view-songs" data-view="songs" aria-labelledby="h-songs" hidden>
+        <div class="view-head">
+          <h2 id="h-songs">Songs</h2>
+          <span class="view-sub">Save, load, export</span>
+        </div>
+
+        <div class="card">
+          <h3>This song</h3>
+          <label class="field" for="songName">
+            <span>Song name</span>
+            <input id="songName" type="text" maxlength="40" placeholder="My beat" autocomplete="off" enterkeyhint="done" spellcheck="false">
+          </label>
+          <div class="btn-row">
+            <button id="saveBtn" class="btn-primary" type="button">Save song</button>
+            <button id="newBtn" class="btn-ghost" type="button">New song</button>
+          </div>
+          <p class="note">Songs are kept in this browser on this phone. Nothing is sent to the internet.</p>
+        </div>
+
+        <div class="card">
+          <h3>Saved songs</h3>
+          <div id="songList" class="song-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Export WAV</h3>
+          <div class="seg export-seg" id="exportSeg" role="group" aria-label="What to export">
+            <button type="button" class="seg-btn" data-export="A">Loop A</button>
+            <button type="button" class="seg-btn" data-export="B">Loop B</button>
+            <button type="button" class="seg-btn" data-export="song">Song A→B</button>
+          </div>
+          <button id="exportBtn" class="btn-primary" type="button">Export WAV</button>
+          <p class="note" id="exportNote" role="status">One loop is 1 bar (16 steps). A song is 2 bars: pattern A, then pattern B.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Studio F sections">
+      <button type="button" class="tab" data-view="sequencer" aria-label="Beats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="17" y="4" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="17" y="16" width="4" height="4" rx="1"/></svg>
+        <span>Beats</span>
+      </button>
+      <button type="button" class="tab" data-view="pads" aria-label="Pads">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Pads</span>
+      </button>
+      <button type="button" class="tab" data-view="melody" aria-label="Melody">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+        <span>Melody</span>
+      </button>
+      <button type="button" class="tab" data-view="mix" aria-label="Mix">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <span>Mix</span>
+      </button>
+      <button type="button" class="tab" data-view="songs" aria-label="Songs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.1.9-2 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
+        <span>Songs</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="liveStatus" class="sr-only" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
