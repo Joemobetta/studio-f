@@ -1,0 +1,12 @@
+{
+  "name": "studio-f",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Studio F: a phone-first, offline music beat maker. Static PWA, no build step.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node tests/timing.test.mjs"
+  }
+}
