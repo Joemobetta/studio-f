@@ -1,0 +1,5 @@
+node_modules/
+shots/
+tmp-export-check.wav
+*.log
+.DS_Store
